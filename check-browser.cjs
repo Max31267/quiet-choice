@@ -1,0 +1,42 @@
+const { createRequire } = require('node:module');
+const path = require('node:path');
+const fs = require('node:fs/promises');
+const runtime = path.join(process.env.USERPROFILE,'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/package.json');
+const { chromium } = createRequire(runtime)('playwright');
+(async()=>{
+  const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+  try{
+    const page=await browser.newPage({viewport:{width:1440,height:1050}});
+    const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.goto('http://127.0.0.1:8765');
+    await page.locator('.place').first().waitFor();
+    if(await page.locator('.place').count()!==48)throw Error('Expected 48 places');
+    await fs.mkdir(path.join(__dirname,'data','qa'),{recursive:true});
+    await page.screenshot({path:path.join(__dirname,'data','qa','desktop.png'),fullPage:true});
+    await page.locator('[data-id="1"]').click();
+    await page.locator('#length').fill('200');await page.locator('#width').fill('90');await page.locator('#check').click();
+    await page.waitForFunction(()=>document.querySelector('#check-result').textContent.includes('предварительно соответствуют'));
+    await page.locator('#apply input[name="contact"]').fill('browser-test@example.test');
+    await page.locator('#apply input[type="checkbox"]').check();
+    await page.locator('#apply button[type="submit"]').click();
+    await page.locator('.success code').waitFor();
+    const number=await page.locator('.success strong').innerText(),token=await page.locator('.success code').innerText();
+    await page.locator('#track-form [name="number"]').fill(number);await page.locator('#track-form [name="token"]').fill(token);
+    await page.locator('#track-form button').click();
+    await page.waitForFunction(()=>document.querySelector('#track-result').textContent.includes('Ожидает проверки'));
+    await page.setViewportSize({width:360,height:800});await page.reload();await page.locator('.place').first().waitFor();
+    await page.locator('[data-id="6"]').click();await page.locator('#length').fill('20');await page.locator('#width').fill('20');await page.locator('#check').click();
+    await page.waitForFunction(()=>document.querySelector('#check-result').textContent==='Требуется проверка сотрудником');
+    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
+    if(overflow)throw Error('Horizontal overflow on 360px');
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await page.screenshot({path:path.join(__dirname,'data','qa','mobile.png'),fullPage:true});
+    await page.locator('#list-view').click();await page.locator('#status').selectOption('free');
+    if(await page.locator('.list-item').count()===0)throw Error('Filter/list empty');
+    await page.locator('#reset').click();if(await page.locator('.list-item').count()!==48)throw Error('Reset failed');
+    await page.goto('http://127.0.0.1:8765/staff.html');await page.locator('#login').waitFor();
+    if(await page.locator('#workspace').isVisible())throw Error('Private UI exposed without login');
+    if(errors.length)throw Error(errors.join('\n'));
+    console.log('PASS: desktop, 360px, filters, list, dimensions, saved request, tracking, staff login gate; no JS errors.');
+  }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
