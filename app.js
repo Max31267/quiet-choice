@@ -16,7 +16,30 @@ $('#places').querySelectorAll('[data-id]').forEach(button=>{
   button.setAttribute('aria-pressed',String(Number(button.dataset.id)===selected.id));
 });
 const p=selected;$('#detail').innerHTML=`${badge(p)}<p class="eyebrow">СЕКТОР ${esc(p.sector)} / РЯД ${p.row}</p><h2>Место № ${p.number}</h2><dl class="facts"><div><dt>Тип</dt><dd>${types[p.type]}</dd></div><div><dt>Размеры, Д × Ш</dt><dd>${p.length_cm&&p.width_cm?`${p.length_cm} × ${p.width_cm} см`:'Не указаны'}</dd></div><div><dt>Сверка карточки</dt><dd>${esc(p.verified_at||'Не выполнена')}</dd></div><div><dt>Размеры подтверждены</dt><dd>${p.dimensions_verified?'Да, учебные данные':'Нет'}</dd></div></dl><h3>Соседние места</h3><div class="neighbors">${p.neighbors.map(n=>`<span class="${n.status}">№ ${n.number} · ${labels[n.status]}</span>`).join('')||'Нет опубликованных соседних карточек'}</div><p class="small">Без имён и сведений о захороненных.</p><h3>Предварительная проверка</h3><p class="small">Габариты в сантиметрах. Не заменяет очный замер.</p><div class="dimensions"><label>Длина, см<input id="length" type="number" min="1" max="1000" step="0.1" inputmode="decimal"></label><label>Ширина, см<input id="width" type="number" min="1" max="1000" step="0.1" inputmode="decimal"></label></div><button class="secondary" id="check">Сравнить размеры</button><p id="check-result" class="result" role="status" hidden></p>${['occupied','unavailable'].includes(p.status)?'<p class="result">Заявка недоступна: выберите другое место.</p>':`<form id="apply"><h3>Запросить проверку места</h3><p class="small">Контакт нужен только для ответа. На учебном стенде вводите вымышленные данные.</p><label>Контакт для ответа<input name="contact" required minlength="5" maxlength="120" placeholder="demo@example.test"></label><label>Канал ответа<select name="channel"><option value="email">Электронная почта</option><option value="phone">Телефон</option></select></label><label class="consent"><input type="checkbox" required><span>Это учебная заявка, она не закрепляет место. Введены вымышленные данные.</span></label><button class="primary" type="submit">Отправить учебную заявку</button><p class="small" id="apply-status" role="status"></p></form>`}`;
-$('#check').onclick=async()=>{try{const result=await api('/api/check',{place_id:p.id,...dimensions(true)});$('#check-result').hidden=false;$('#check-result').textContent=result.message;}catch(e){$('#check-result').hidden=false;$('#check-result').textContent=e.message;}};
+const checkResult=$('#check-result');
+let checkVersion=0;
+function clearCheck(){
+  checkVersion+=1;
+  checkResult.hidden=true;
+  checkResult.textContent='';
+}
+$('#length').addEventListener('input',clearCheck);
+$('#width').addEventListener('input',clearCheck);
+$('#check').onclick=async()=>{
+  clearCheck();
+  const version=checkVersion;
+  let message;
+  try{
+    const result=await api('/api/check',{place_id:p.id,...dimensions(true)});
+    message=result.message;
+  }catch(e){
+    message=e.message;
+  }
+  if(version===checkVersion){
+    checkResult.textContent=message;
+    checkResult.hidden=false;
+  }
+};
 if($('#apply'))$('#apply').onsubmit=async event=>{event.preventDefault();const form=event.currentTarget,submit=form.querySelector('button');try{const size=dimensions(false);submit.disabled=true;const r=await api('/api/applications',{place_id:p.id,contact:form.contact.value,channel:form.channel.value,...size});form.innerHTML=`<div class="success"><h3>Заявка сохранена</h3><strong>${esc(r.number)}</strong><p>Статус: Ожидает проверки</p><p>Ключ просмотра: <code>${esc(r.token)}</code></p><button class="secondary" type="button" id="save-receipt">Скачать номер и ключ</button><p>Сохраните ключ для просмотра статуса. Заявка не закрепляет место.</p></div>`;$('#save-receipt').onclick=()=>{const url=URL.createObjectURL(new Blob([`Тихий выбор — учебная заявка\nНомер: ${r.number}\nКлюч: ${r.token}\nСтатус: Ожидает проверки\nЗаявка не закрепляет место.`],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=r.number+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};}catch(e){$('#apply-status').textContent=e.message;submit.disabled=false;}};
 if(innerWidth<801)$('#detail').scrollIntoView({block:'start'});
 }catch(e){error(e);}}
