@@ -299,14 +299,16 @@ class Handler(BaseHTTPRequestHandler):
                             raise Failure('Некорректная дата сверки.')
                     if d.get('status') not in STATUSES or d.get('type') not in ('plot','niche'):
                         raise Failure('Некорректный статус или тип.')
-                    if not isinstance(d.get('sector'), str) or not 1 <= len(d['sector']) <= 20 or any(type(d.get(k)) is not int or not 1 <= d[k] <= 10000 for k in ('row','number')):
+                    raw_sector = d.get('sector')
+                    sector = raw_sector.strip() if isinstance(raw_sector, str) else ''
+                    if not 1 <= len(sector) <= 20 or any(type(d.get(k)) is not int or not 1 <= d[k] <= 10000 for k in ('row','number')):
                         raise Failure('Проверьте сектор, ряд и номер.')
                     if (verified and (not l or not w or not date)) or (published and not date):
                         raise Failure('Для публикации нужна дата сверки, для подтверждения размеров — дата и оба размера.')
                     if d['status']=='free' and con.execute("SELECT 1 FROM applications WHERE place_id=? AND status='approved'", (p['id'],)).fetchone():
                         raise Failure('По месту уже подтверждено дальнейшее оформление.', 409)
                     con.execute('UPDATE places SET sector=?,row=?,number=?,type=?,status=?,length_cm=?,width_cm=?,dimensions_verified=?,verified_at=?,published=?,version=version+1 WHERE id=?',
-                        (d['sector'],d['row'],d['number'],d['type'],d['status'],l,w,int(verified),date,int(published),p['id']))
+                        (sector,d['row'],d['number'],d['type'],d['status'],l,w,int(verified),date,int(published),p['id']))
                     updated = dict(con.execute('SELECT * FROM places WHERE id=?', (p['id'],)).fetchone())
                     audit(con, u['username'], 'place_edit', p['id'], dict(p), updated)
                     result = {'ok':True}
