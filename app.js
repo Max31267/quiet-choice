@@ -122,9 +122,9 @@ function renderMap(filtered) {
       '" aria-pressed="'+(selected?.id===place.id)+'" aria-label="Сектор '+esc(place.sector)+', ряд '+place.row+', место '+place.number+', '+labels[place.status]+
       '" title="'+labels[place.status]+' · ряд '+place.row+' · место '+place.number+'">'+place.number+'</button>';
   }).join('');
-  const unplaced = filtered.some(place => !mapPoint(place));
+  const unplaced = filtered.filter(place => !mapPoint(place)).length;
   return '<div class="plan-map">'+mapLandscape()+plots+'</div>'+
-    (unplaced ? '<p class="plan-message">Некоторые места доступны только в списке.</p>' : '')+
+    (unplaced ? '<p class="plan-message">Мест без координат на схеме: '+unplaced+'. <button type="button" class="text-button" data-open-place-list>Показать список</button></p>' : '')+
     (!filtered.length ? '<p class="plan-message">Подходящих мест нет. Измените фильтры.</p>' : '');
 }
 
@@ -132,6 +132,11 @@ function render(){const filtered=places.filter(p=>['sector','row','status','type
 if(view==='list')$('#places').innerHTML=filtered.map(p=>`<button class="list-item" data-id="${p.id}" aria-pressed="${selected?.id===p.id}"><span>Сектор ${esc(p.sector)} · ряд ${p.row} · № ${p.number}<br><small>${types[p.type]}</small></span>${badge(p)}</button>`).join('');
 else $('#places').innerHTML=renderMap(filtered);
 $('#places').classList.toggle('is-plan',view==='map');
+const listShortcut = $('#places [data-open-place-list]');
+if (listShortcut) listShortcut.onclick = () => {
+  $('#list-view').click();
+  $('#list-view').focus();
+};
 for (const plot of $('#places').querySelectorAll('[data-point]')) {
   const [x,y,angle,width,height,shape] = plot.dataset.point.split(',').map(Number);
   plot.style.left = (x/10.8)+'%';
