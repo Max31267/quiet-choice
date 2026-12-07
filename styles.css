@@ -6,3 +6,34 @@
 .workspace>div,.workspace>.panel,.map-panel{min-width:0}
 
 .skip{clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}.skip:focus-visible{clip-path:none;width:auto;height:auto;overflow:visible}
+
+#places.is-plan{padding:0;background:#eeeadd;min-height:0;overflow:auto;overscroll-behavior-x:contain}
+.plan-map{position:relative;min-width:680px;aspect-ratio:1080/600;overflow:hidden}
+.plan-landscape{display:block;width:100%;height:100%}
+.plan-labels{fill:#415344;font-family:Arial,sans-serif;font-size:13px;font-weight:600;paint-order:stroke;stroke:#e6e9d1;stroke-width:3px;stroke-linejoin:round}
+.plan-labels .plan-sector-name{font-size:23px;letter-spacing:1px}
+.plan-map .plan-plot{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%) rotate(var(--angle));width:3.58%;height:5.35%;min-height:0;border:1px solid #536654;box-shadow:0 1px 2px #3143323b;border-radius:4px;padding:0;font:700 clamp(10px,1vw,14px)/1 Arial,sans-serif}
+.plan-map .plan-plot:hover,.plan-map .plan-plot:focus-visible,.plan-map .plan-plot[aria-pressed=true]{z-index:2;outline:2px solid #233b30;outline-offset:2px}
+.plan-map .plan-dimmed{background:#bdc5a5;border-color:#96a181;opacity:.65;box-shadow:none}
+.plan-message{padding:10px 15px;margin:0;background:#f9f8f0}
+
+.plan-map .plan-plot{isolation:isolate;border:0;border-radius:0;background:transparent;box-shadow:none;text-shadow:0 1px #fff8}
+.plan-map .plan-plot::before,.plan-map .plan-plot::after{content:"";position:absolute;inset:0;clip-path:var(--footprint);z-index:-1;background:#81927b;pointer-events:none}
+.plan-map .plan-plot::after{inset:1.5px;background:var(--parcel-fill,#d5ded2)}
+.plan-map .free{--parcel-fill:#ecf5e6}.plan-map .occupied{--parcel-fill:#d9ddda}.plan-map .review{--parcel-fill:#f7e6bf}.plan-map .unavailable{--parcel-fill:#eedad6}.plan-map .unknown{--parcel-fill:#e0e5f1}
+.plan-map .plan-dimmed::after{background:#bdcbb0}
+.plan-map .plan-plot:hover::before,.plan-map .plan-plot[aria-pressed=true]::before{background:#355f43}
+
+#places.is-plan{background:#eeefeb}
+.plan-labels{fill:#4a5951;font-size:12px;font-weight:500;stroke:#f2f4ee;stroke-width:3px}
+.plan-labels .plan-sector-name{font-size:15px;letter-spacing:1.75px;font-weight:700}
+.plan-map .plan-plot{color:#33473b;font-size:clamp(9px,.86vw,12px);font-weight:600;text-shadow:none}
+.plan-map .plan-plot::before{background:#a0ada0}
+.plan-map .plan-plot::after{inset:1px;background:linear-gradient(90deg,var(--parcel-mark,#76987b) 0 3px,var(--parcel-fill,#f7f8f3) 3px)}
+.plan-map .free{--parcel-fill:#f4f8ef;--parcel-mark:#79a07a}
+.plan-map .occupied{--parcel-fill:#e7e9e4;--parcel-mark:#8b958c}
+.plan-map .review{--parcel-fill:#f8f3e5;--parcel-mark:#c6a65d}
+.plan-map .unavailable{--parcel-fill:#f3e9e6;--parcel-mark:#b08278}
+.plan-map .unknown{--parcel-fill:#edf0f4;--parcel-mark:#8193a6}
+.plan-map .plan-dimmed::after{background:#e2e8de}
+.plan-map .plan-plot:hover::before,.plan-map .plan-plot[aria-pressed=true]::before{background:#355f43}
