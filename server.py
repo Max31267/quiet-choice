@@ -34,6 +34,16 @@ def connect():
 def password_hash(password, salt):
     return hashlib.pbkdf2_hmac('sha256', password.encode(), salt.encode(), 310000).hex()
 
+def demo_place_size(place_id, place_type):
+    """Illustrative length and width in centimetres for the fictional map."""
+    if place_type == 'niche':
+        sizes = [(35, 30), (40, 35), (45, 35), (42, 38), (45, 40), (50, 40)]
+    else:
+        sizes = [(240, 120), (250, 130), (240, 110), (260, 140),
+                 (250, 120), (230, 110), (270, 150), (240, 130)]
+    return sizes[(place_id - 1) % len(sizes)]
+
+
 def initialize():
     DB.parent.mkdir(parents=True, exist_ok=True)
     with closing(connect()) as con, con:
@@ -60,11 +70,11 @@ def initialize():
             for i in range(48):
                 niche = i >= 36
                 verified = i % 7 != 5
+                place_type = 'niche' if niche else 'plot'
+                length_cm, width_cm = demo_place_size(i + 1, place_type) if verified else (None, None)
                 con.execute('INSERT INTO places VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
                     (i + 1, 'А' if i < 24 else 'Б', i % 24 // 6 + 1, i % 24 + 1,
-                     'niche' if niche else 'plot', states[i % len(states)],
-                     (40 if niche else 220) if verified else None,
-                     (40 if niche else 100) if verified else None,
+                     place_type, states[i % len(states)], length_cm, width_cm,
                      int(verified), '2026-11-02', 1, 1, 'Вымышленные данные для учебного стенда'))
             con.execute("INSERT INTO places VALUES (49,'В',1,1,'plot','unknown',NULL,NULL,0,NULL,0,1,'Не публиковать: карточка не сверена')")
 

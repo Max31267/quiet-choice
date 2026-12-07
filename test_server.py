@@ -124,13 +124,13 @@ class PilotTest(unittest.TestCase):
 
     def test_admin_edit_version_and_history(self):
         p=self.call('/api/admin/places',role='admin')[1][0]
-        p.update(dimensions_verified=True,published=True,length_cm=230)
+        p.update(dimensions_verified=True,published=True,length_cm=255)
         self.assertEqual(self.call('/api/admin/place',p,role='admin')[0],200)
         self.assertEqual(self.call('/api/admin/place',p,role='admin')[0],409)
         events=self.call('/api/admin/audit',role='admin')[1]
         edit=next(e for e in events if e['action']=='place_edit')
-        self.assertEqual(json.loads(edit['before_json'])['length_cm'],220)
-        self.assertEqual(json.loads(edit['after_json'])['length_cm'],230)
+        self.assertEqual(json.loads(edit['before_json'])['length_cm'],240)
+        self.assertEqual(json.loads(edit['after_json'])['length_cm'],255)
 
 
 if __name__=='__main__':
